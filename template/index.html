@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+    <title>Jenkins CI/CD Demo</title>
+
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #0d1117;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 40px 56px;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+        }
+
+        .tag {
+            color: #3fb950;
+            font-weight: 600;
+        }
+
+        code {
+            background: #21262d;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>Jenkins CI/CD Demo</h1>
+
+        <p class="tag">Application is running successfully!</p>
+
+        <p>
+            Hostname:
+            <code>{{ hostname }}</code>
+        </p>
+
+        <p>
+            Version:
+            <code>{{ version }}</code>
+        </p>
+    </div>
+</body>
+</html>
