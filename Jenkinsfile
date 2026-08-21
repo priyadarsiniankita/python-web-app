@@ -29,8 +29,11 @@ pipeline {
                     passwordVariable: 'DH_PASS'
                 )]) {
                     sh '''
-                        docker login -u $DH_USER -p $DH_PASS
+                        echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin
                         docker push $IMAGE:$BUILD_NUMBER
+                        docker tag $IMAGE:$BUILD_NUMBER $IMAGE:latest
+                        docker push $IMAGE:latest
+                        docker logout
                     '''
                 }
             }
