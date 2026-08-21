@@ -17,5 +17,4 @@ def health():
     return {"status": "ok"}, 200
 
 if __name__ == "__main__":
-    # 0.0.0.0 = listen on all interfaces so it's reachable from outside
     app.run(host="0.0.0.0", port=5000)

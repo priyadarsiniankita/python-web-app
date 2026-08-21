@@ -1,16 +1,16 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
 <head>
     <title>Jenkins CI/CD Demo</title>
-
     <style>
         body {
             font-family: system-ui, sans-serif;
             background: #0d1117;
+            color: #e6edf3;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            height: 100vh;
             margin: 0;
         }
 
@@ -41,19 +41,10 @@
 
 <body>
     <div class="card">
-        <h1>Deployed by Jenkins on AWS</h1>
-
-        <p class="tag">Application is running successfully!</p>
-
-        <p>
-            Hostname:
-            <code>{{ hostname }}</code>
-        </p>
-
-        <p>
-            Version:
-            <code>{{ version }}</code>
-        </p>
+        <h1>🚀 Deployed by Jenkins to Kubernetes</h1>
+        <p class="tag">CI/CD Pipeline: SUCCESS</p>
+        <p>Served from pod: <code>{{ hostname }}</code></p>
+        <p>Build version: <code>{{ version }}</code></p>
     </div>
 </body>
 </html>

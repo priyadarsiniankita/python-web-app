@@ -2,57 +2,55 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME     = "python-web-app"
-        CONTAINER_NAME = "python-web-app"
-        HOST_PORT      = "5000"
-        APP_PORT       = "5000"
+        IMAGE = "discoverdevops/python-web-app"
+        DEPLOYMENT = "python-web-app"
     }
 
     stages {
 
         stage('Checkout') {
             steps {
-                echo "Jenkins has already pulled the code from GitHub. Verifying files:"
-                sh 'ls -la'
+                echo "Code pulled from GitHub by Jenkins. Files:"
+                sh 'ls -la && ls -la k8s'
             }
         }
 
         stage('Build Image') {
             steps {
-                echo "Building Docker image tagged with build number ${BUILD_NUMBER}"
-                sh "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} ."
+                sh 'docker build -t $IMAGE:$BUILD_NUMBER .'
             }
         }
 
-        stage('Deploy') {
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DH_USER',
+                    passwordVariable: 'DH_PASS'
+                )]) {
+                    sh '''
+                        docker login -u $DH_USER -p $DH_PASS
+                        docker push $IMAGE:$BUILD_NUMBER
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to Minikube') {
             steps {
                 sh '''
-                    docker rm -f $CONTAINER_NAME || true
-
-                    docker run -d \
-                        --name $CONTAINER_NAME \
-                        -e APP_VERSION=$BUILD_NUMBER \
-                        -p $HOST_PORT:$APP_PORT \
-                        $IMAGE_NAME:$BUILD_NUMBER
+                    sed "s|__IMAGE_TAG__|$BUILD_NUMBER|g" k8s/deployment.yaml > deployment.rendered.yaml
+                    kubectl apply -f deployment.rendered.yaml
+                    kubectl apply -f k8s/service.yaml
+                    kubectl rollout status deployment/$DEPLOYMENT --timeout=120s
                 '''
             }
         }
 
         stage('Verify') {
             steps {
-                echo "Giving the container a moment to boot, then checking it responds"
-                sh "sleep 5 && curl -s http://localhost:5000/health"
+                sh 'kubectl get pods -o wide && kubectl get svc python-web-app'
             }
-        }
-    }
-
-    post {
-        success {
-            echo "Deployed. Open http://<EC2_PUBLIC_IP>:5000 in your browser."
-        }
-
-        failure {
-            echo "Pipeline failed. Read the stage logs above to find the failing step."
         }
     }
 }
